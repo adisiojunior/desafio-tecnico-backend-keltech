@@ -1,0 +1,441 @@
+{
+  "endpoints": {
+    "1_POST_calculate_sync": {
+      "url": "/api/v1/reversibility/calculate",
+      "method": "POST",
+      "description": "Cálculo síncrono - retorna resultado imediatamente",
+      "examples": {
+        "FULL_OWNER": {
+          "counterparty": "OWNER",
+          "scope": "FULL",
+          "once_on_demurrage_always_on_demurrage": false,
+          "rates": {
+            "load_contract": 10000,
+            "discharge_contract": 5000,
+            "demurrage_per_day": 30000
+          },
+          "ports": {
+            "load": [
+              {
+                "name": "LOAD PORT 1",
+                "qty_mt": 30000,
+                "actual_rate_mt_day": 1000
+              },
+              {
+                "name": "LOAD PORT 2",
+                "qty_mt": 20000,
+                "actual_rate_mt_day": 2000
+              }
+            ],
+            "discharge": [
+              {
+                "name": "DISCHARGE PORT 1",
+                "qty_mt": 15000,
+                "actual_rate_mt_day": 7200
+              },
+              {
+                "name": "DISCHARGE PORT 2",
+                "qty_mt": 35000,
+                "actual_rate_mt_day": 11500
+              }
+            ]
+          }
+        },
+        "FULL_OWNER_once_on_demurrage": {
+          "counterparty": "OWNER",
+          "scope": "FULL",
+          "once_on_demurrage_always_on_demurrage": true,
+          "rates": {
+            "load_contract": 10000,
+            "discharge_contract": 5000,
+            "demurrage_per_day": 30000
+          },
+          "ports": {
+            "load": [
+              {
+                "name": "LOAD PORT 1",
+                "qty_mt": 30000,
+                "actual_rate_mt_day": 1000
+              }
+            ],
+            "discharge": [
+              {
+                "name": "DISCHARGE PORT 1",
+                "qty_mt": 15000,
+                "actual_rate_mt_day": 7200
+              }
+            ]
+          }
+        },
+        "NON_REVERSIBLE": {
+          "counterparty": "OWNER",
+          "scope": "NON_REVERSIBLE",
+          "once_on_demurrage_always_on_demurrage": false,
+          "rates": {
+            "load_contract": 10000,
+            "discharge_contract": 5000,
+            "demurrage_per_day": 30000
+          },
+          "ports": {
+            "load": [
+              {
+                "name": "LOAD PORT 1",
+                "qty_mt": 30000,
+                "actual_rate_mt_day": 10000
+              }
+            ],
+            "discharge": [
+              {
+                "name": "DISCHARGE PORT 1",
+                "qty_mt": 15000,
+                "actual_rate_mt_day": 7500
+              }
+            ]
+          }
+        },
+        "LOAD_ONLY_SHIPPER": {
+          "counterparty": "SHIPPER",
+          "scope": "LOAD_ONLY",
+          "once_on_demurrage_always_on_demurrage": false,
+          "rates": {
+            "load_contract": 10000,
+            "discharge_contract": 5000,
+            "demurrage_per_day": 30000
+          },
+          "ports": {
+            "load": [
+              {
+                "name": "LOAD PORT 1",
+                "qty_mt": 30000,
+                "actual_rate_mt_day": 15000
+              },
+              {
+                "name": "LOAD PORT 2",
+                "qty_mt": 20000,
+                "actual_rate_mt_day": 20000
+              }
+            ],
+            "discharge": [
+              {
+                "name": "DISCHARGE PORT 1",
+                "qty_mt": 15000,
+                "actual_rate_mt_day": 7500
+              }
+            ]
+          }
+        },
+        "DISCHARGE_ONLY_RECEIVER": {
+          "counterparty": "RECEIVER",
+          "scope": "DISCHARGE_ONLY",
+          "once_on_demurrage_always_on_demurrage": false,
+          "rates": {
+            "load_contract": 10000,
+            "discharge_contract": 5000,
+            "demurrage_per_day": 30000
+          },
+          "ports": {
+            "load": [
+              {
+                "name": "LOAD PORT 1",
+                "qty_mt": 30000,
+                "actual_rate_mt_day": 10000
+              }
+            ],
+            "discharge": [
+              {
+                "name": "DISCHARGE PORT 1",
+                "qty_mt": 15000,
+                "actual_rate_mt_day": 7500
+              },
+              {
+                "name": "DISCHARGE PORT 2",
+                "qty_mt": 35000,
+                "actual_rate_mt_day": 7000
+              }
+            ]
+          }
+        }
+      }
+    },
+    "2_POST_calculate_async": {
+      "url": "/api/v1/reversibility/calculate-async",
+      "method": "POST",
+      "description": "Cálculo assíncrono - retorna task_id para consulta posterior",
+      "examples": {
+        "FULL_OWNER": {
+          "counterparty": "OWNER",
+          "scope": "FULL",
+          "once_on_demurrage_always_on_demurrage": false,
+          "rates": {
+            "load_contract": 10000,
+            "discharge_contract": 5000,
+            "demurrage_per_day": 30000
+          },
+          "ports": {
+            "load": [
+              {
+                "name": "LOAD PORT 1",
+                "qty_mt": 30000,
+                "actual_rate_mt_day": 1000
+              }
+            ],
+            "discharge": [
+              {
+                "name": "DISCHARGE PORT 1",
+                "qty_mt": 15000,
+                "actual_rate_mt_day": 7200
+              }
+            ]
+          }
+        }
+      },
+      "response_example": {
+        "task_id": 1,
+        "status": "pending",
+        "message": "Cálculo iniciado. Use GET /api/v1/reversibility/tasks/{task_id} para consultar o resultado."
+      }
+    },
+    "3_GET_task_detail": {
+      "url": "/api/v1/reversibility/tasks/{task_id}",
+      "method": "GET",
+      "description": "Consulta status e resultado de tarefa assíncrona",
+      "path_parameter": {
+        "task_id": 1
+      },
+      "response_examples": {
+        "pending": {
+          "task_id": 1,
+          "status": "pending",
+          "message": "Cálculo ainda em processamento"
+        },
+        "completed": {
+          "result": {
+            "economic_total": 15000.0,
+            "currency": "USD"
+          },
+          "details": {
+            "scope": "FULL",
+            "by_group": {
+              "all_ports_group": {
+                "allowed_days": 6.0,
+                "used_days": 5.0,
+                "result_days": 1.0,
+                "economic": 15000.0
+              }
+            }
+          },
+          "meta": {
+            "request_id": "calc_1",
+            "cached": false
+          }
+        },
+        "error": {
+          "status": "error",
+          "message": "Erro ao processar cálculo"
+        }
+      }
+    },
+    "4_GET_calculations_list": {
+      "url": "/api/v1/reversibility/calculations",
+      "method": "GET",
+      "description": "Lista todos os cálculos com filtros opcionais",
+      "query_parameters": {
+        "status": "completed",
+        "is_reversible": true,
+        "limit": 100
+      },
+      "example_urls": [
+        "/api/v1/reversibility/calculations",
+        "/api/v1/reversibility/calculations?status=completed",
+        "/api/v1/reversibility/calculations?status=completed&limit=50",
+        "/api/v1/reversibility/calculations?is_reversible=true"
+      ],
+      "response_example": [
+        {
+          "id": 1,
+          "input_data": {
+            "counterparty": "OWNER",
+            "scope": "FULL"
+          },
+          "result": "15000.00",
+          "status": "completed",
+          "created_at": "2026-01-05T10:00:00Z"
+        }
+      ]
+    },
+    "5_GET_calculation_detail": {
+      "url": "/api/v1/reversibility/calculations/{id}",
+      "method": "GET",
+      "description": "Obtém detalhes de um cálculo específico",
+      "path_parameter": {
+        "id": 1
+      },
+      "response_example": {
+        "id": 1,
+        "input_data": {
+          "counterparty": "OWNER",
+          "scope": "FULL",
+          "once_on_demurrage_always_on_demurrage": false,
+          "rates": {
+            "load_contract": 10000,
+            "discharge_contract": 5000,
+            "demurrage_per_day": 30000
+          },
+          "ports": {
+            "load": [
+              {
+                "name": "LOAD PORT 1",
+                "qty_mt": 30000,
+                "actual_rate_mt_day": 1000
+              }
+            ],
+            "discharge": [
+              {
+                "name": "DISCHARGE PORT 1",
+                "qty_mt": 15000,
+                "actual_rate_mt_day": 7200
+              }
+            ]
+          }
+        },
+        "result": "15000.00",
+        "is_reversible": true,
+        "rule_applied": "FULL",
+        "status": "completed",
+        "calculation_details": {
+          "api_response": {
+            "result": {
+              "economic_total": 15000.0,
+              "currency": "USD"
+            }
+          }
+        },
+        "created_at": "2026-01-05T10:00:00Z",
+        "updated_at": "2026-01-05T10:00:05Z",
+        "completed_at": "2026-01-05T10:00:05Z"
+      }
+    },
+    "6_GET_parameters": {
+      "url": "/api/v1/reversibility/parameters",
+      "method": "GET",
+      "description": "Lista todos os parâmetros de reversibilidade",
+      "response_example": [
+        {
+          "id": 1,
+          "name": "default_load_rate",
+          "value": "10000.0000000000",
+          "description": "Taxa padrão de carga",
+          "category": "rates",
+          "created_at": "2026-01-05T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "casos_de_teste_especiais": {
+    "erro_scope_nao_aplicavel": {
+      "description": "SHIPPER tentando usar FULL (não permitido)",
+      "payload": {
+        "counterparty": "SHIPPER",
+        "scope": "FULL",
+        "once_on_demurrage_always_on_demurrage": false,
+        "rates": {
+          "load_contract": 10000,
+          "discharge_contract": 5000,
+          "demurrage_per_day": 30000
+        },
+        "ports": {
+          "load": [
+            {
+              "name": "LOAD PORT 1",
+              "qty_mt": 30000,
+              "actual_rate_mt_day": 1000
+            }
+          ],
+          "discharge": [
+            {
+              "name": "DISCHARGE PORT 1",
+              "qty_mt": 15000,
+              "actual_rate_mt_day": 7200
+            }
+          ]
+        }
+      },
+      "expected_status": 422,
+      "expected_error": "Scope 'FULL' não é aplicável para counterparty 'SHIPPER'"
+    },
+    "erro_validacao_negativo": {
+      "description": "Rate negativo (deve retornar erro 400)",
+      "payload": {
+        "counterparty": "OWNER",
+        "scope": "FULL",
+        "once_on_demurrage_always_on_demurrage": false,
+        "rates": {
+          "load_contract": -100,
+          "discharge_contract": 5000,
+          "demurrage_per_day": 30000
+        },
+        "ports": {
+          "load": [
+            {
+              "name": "LOAD PORT 1",
+              "qty_mt": 30000,
+              "actual_rate_mt_day": 1000
+            }
+          ],
+          "discharge": [
+            {
+              "name": "DISCHARGE PORT 1",
+              "qty_mt": 15000,
+              "actual_rate_mt_day": 7200
+            }
+          ]
+        }
+      },
+      "expected_status": 400
+    },
+    "multiplos_portos": {
+      "description": "Caso com muitos portos",
+      "payload": {
+        "counterparty": "OWNER",
+        "scope": "FULL",
+        "once_on_demurrage_always_on_demurrage": false,
+        "rates": {
+          "load_contract": 10000,
+          "discharge_contract": 5000,
+          "demurrage_per_day": 30000
+        },
+        "ports": {
+          "load": [
+            {
+              "name": "LOAD PORT 1",
+              "qty_mt": 30000,
+              "actual_rate_mt_day": 1000
+            },
+            {
+              "name": "LOAD PORT 2",
+              "qty_mt": 20000,
+              "actual_rate_mt_day": 2000
+            },
+            {
+              "name": "LOAD PORT 3",
+              "qty_mt": 15000,
+              "actual_rate_mt_day": 1500
+            }
+          ],
+          "discharge": [
+            {
+              "name": "DISCHARGE PORT 1",
+              "qty_mt": 15000,
+              "actual_rate_mt_day": 7200
+            },
+            {
+              "name": "DISCHARGE PORT 2",
+              "qty_mt": 35000,
+              "actual_rate_mt_day": 11500
+            }
+          ]
+        }
+      }
+    }
+  }
+}
